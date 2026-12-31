@@ -313,6 +313,7 @@ copy "$HERE/python/sutradhar_guards/interpolation_lint.py" "$TARGET/scripts/inte
 copy "$HERE/python/sutradhar_guards/conflated_degrade_lint.py" "$TARGET/scripts/conflated_degrade_lint.py"
 copy "$HERE/python/sutradhar_guards/ci_step_lint.py"       "$TARGET/scripts/ci_step_lint.py"
 copy "$HERE/python/sutradhar_guards/ownership_lint.py"     "$TARGET/scripts/ownership_lint.py"
+copy "$HERE/python/sutradhar_guards/guide_lint.py"         "$TARGET/scripts/guide_lint.py"
 # framework_only.py and framework_shape.py are deliberately NOT copied.
 # Both gate a promise only THIS repository makes - no dependencies, and no
 # business domain in the shipped surface. In your tree they would scan
@@ -469,6 +470,9 @@ echo "      python scripts/claims_register.py --register claims.json"
 echo "  2o. prove a delete by searching every store (tests/sutradhar/deletion_sweep.py)"
 echo "  2p. once a quarter, put your old bugs back and see what today's checks notice:"
 echo "      python scripts/past_bugs.py --help"
+echo "  2q. keep the agent guide true: every path and command in CLAUDE.md / AGENTS.md"
+echo "      must exist (template: docs/templates/agent-guide.md in the Sutradhar checkout):"
+echo "      python scripts/guide_lint.py ."
 echo "  3. configure uiGuards in cypress/support/e2e.ts and adapt the route sweep"
 echo "     prove the effect digest still sees form state:"
 echo "       node cypress/support/uiGuards.selftest.mjs"

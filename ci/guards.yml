@@ -124,6 +124,14 @@ jobs:
       - name: past-bugs selfcheck
         run: python scripts/past_bugs.py --selfcheck
 
+      # The selfcheck runs from the first push; the real run needs a guide.
+      # Uncomment it once CLAUDE.md or AGENTS.md exists at the root.
+      - name: agent-guide selfcheck
+        run: python scripts/guide_lint.py --selfcheck
+      #
+      # - name: The agent guide names only things that exist
+      #   run: python scripts/guide_lint.py .
+
       # The gate that makes every other number here trustworthy must itself
       # be shown to work (doctrine 6.6, and 2.2 applied to it).
       - name: obsgate selfcheck

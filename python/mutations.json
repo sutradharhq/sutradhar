@@ -60,6 +60,16 @@
         "python/tests/test_deletion_sweep.py"
       ],
       "command": "cd python && python3 -m pytest tests/test_deletion_sweep.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "guide-lint-unreadable-is-not-absent",
+      "target": "python/sutradhar_guards/guide_lint.py",
+      "find": "        return COULD_NOT_CHECK, type(e).__name__\n",
+      "replace": "        return NOT_DEFINED, \"\"\n",
+      "guard": [
+        "python/tests/test_guide_lint.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_guide_lint.py -q -p no:cacheprovider"
     }
   ]
 }

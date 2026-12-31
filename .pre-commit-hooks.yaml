@@ -65,3 +65,15 @@
   files: ^\.github/workflows/.*\.ya?ml$
   pass_filenames: false
   args: [.github/workflows]
+
+# Every commit, not only commits that touch the guide: a guide goes stale when
+# the files it names move, and that commit never touches the guide. Reads
+# CLAUDE.md and AGENTS.md at the repository root; name others in `args`.
+- id: sutradhar-guide
+  name: sutradhar guide-lint (the agent guide names only things that exist)
+  description: Fails when CLAUDE.md or AGENTS.md names a path, script, make target or package script that does not exist, or runs over its line cap (200 by default, set with --max-lines).
+  entry: python/sutradhar_guards/guide_lint.py
+  language: script
+  always_run: true
+  pass_filenames: false
+  args: [.]

@@ -23,6 +23,7 @@ earned it and the usage pattern.
   role_matrix          every declared role has a sign-in and a test (3.2)
   claims_register      every published claim names its test or says unverified (7.2)
   deletion_sweep       a delete is verified by searching every store (2.4)
+  guide_lint           the agent guide names only paths and commands that exist (7.2)
 """
 # Copyright 2026 Varun Mundra. Licensed under the Apache License, Version 2.0.
 # Part of Sutradhar: https://github.com/sutradharhq/sutradhar

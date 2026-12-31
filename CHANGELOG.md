@@ -50,6 +50,32 @@ sample of the fix history whether the checks that run today would notice.
   `ci/guards.yml` template. The replay is not a CI step: it runs the whole
   suite once per bug.
 
+**`guide_lint.py` keeps an agent guide true** (practice, not scar: doctrine
+7.2's mechanism, no rule founded).
+
+- A guide for coding agents (`CLAUDE.md`, `AGENTS.md`) is read and trusted at
+  the start of every session, and nothing fails when it goes stale. The guard
+  fails when a path it names in backticks or a link does not exist, when a
+  command points at a script, local `python -m` module, `make` target or
+  package script that does not exist, or when the file passes its line cap
+  (200 by default, `--max-lines`). Globs, URLs, anchors, placeholders and
+  tree diagrams are skipped; paths outside the repository, installed modules,
+  gitignored files and lines that say a file is generated are reported
+  UNCHECKED with the reason and counted, never passed. `--strict` makes any
+  unchecked reference exit 2.
+- Asking a `package.json` or a Makefile for a name has three answers:
+  `DEFINED`, `NOT_DEFINED` and `COULD_NOT_CHECK`. A file that cannot be read is
+  the third, and so is a search that skipped one, so the guard never says "in
+  no other package.json" about a file it did not read (2.7, 2.9).
+- Rule 13 in `agent/AGENTS.md` now names the guide: the agent whose change
+  makes a line wrong fixes it in the same commit. A short template ships at
+  `docs/templates/agent-guide.md`; `bootstrap.sh` copies the guard; the
+  `sutradhar-guide` pre-commit hook runs it on every commit, because the
+  commit that makes a guide stale is the one that moves a file, not the one
+  that edits the guide. Its selfcheck runs in both CI lists, on the bootstrap
+  copy, and in the `ci/guards.yml` template; its stored mutation is in
+  `python/mutations.json`.
+
 **The verifier no longer writes to the repository of the hook that runs it**
 (doctrine 2.2, 2.3; an adopter's pre-push hook, 2026-10-26).
 

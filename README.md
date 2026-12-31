@@ -127,9 +127,11 @@ repos:
       - id: sutradhar-interpolation
       - id: sutradhar-conflated-degrade
       - id: sutradhar-ci-step
+      - id: sutradhar-guide         # on the next release; needs CLAUDE.md or AGENTS.md
 ```
 
-The same four guards, before the commit instead of after the push. A guard
+The action's four guards, before the commit instead of after the push, and
+one more that keeps your agent guide true. A guard
 that can't run blocks the commit and prints why, rather than letting it
 through quietly. Needs `python3` 3.9 or newer on your PATH; nothing is
 installed. Available from the v0.6.1 release. The hooks run with your own
@@ -221,6 +223,7 @@ Stated tool by tool, so you can tell before you clone:
 | `ratchet.py`, `claim_check.py`, `golden.py`, `envgate.py` | **Python test suites** | Libraries you import into your own tests. The patterns port; the code is Python. |
 | `swallow_lint.py`, `interpolation_lint.py`, `detectors.py`, `conflated_degrade_lint.py` | **Python source only** | These four parse a Python AST. The ratchet *pattern* ports to any language in an afternoon; the shipped detectors do not. |
 | `ci_step_lint.py` | **Any stack using GitHub Actions** | It reads workflow YAML with no parser and resolves the script paths a step names; the scripts can be in any language, and only the `.py` ones are checked today. |
+| `guide_lint.py` | **Any repository with an agent guide**, any language | It reads `CLAUDE.md` / `AGENTS.md` as text and checks every path, script, `make` target and package script it names against the tree, plus a line cap. Commands it can't settle (an installed module, a path outside the repo) are reported unchecked, never passed. |
 | `ownership_lint.py` | **Any git repository**, any language | It reads a manifest of owners and globs and the paths in your index, and never opens a source file. Only useful when more than one agent or session works one tree. |
 | `mutation_recheck.py` | **Any language**, any git repo | Like `verify_guard.py`, the command is yours. It edits text in a throwaway copy, so the target can be any file. |
 | `claims_register.py` | **Any repo that holds its published copy** | It reads a JSON register, the published files, and the test files the register names. Python tests are found by parsing, others by text. |
@@ -266,6 +269,7 @@ sutradhar/
 │   │   ├── dead_route_lint.py     Tests that cannot fail: weak assertions, dead API routes
 │   │   ├── conflated_degrade_lint.py  A failed read that reads as an empty one (the quiet half of 2.7)
 │   │   ├── ci_step_lint.py        Every CI step can reach the script it names (6.7)
+│   │   ├── guide_lint.py          The agent guide names only paths and commands that exist (7.2)
 │   │   ├── ratchet.py             Library for writing shrink-only class-invariant tests
 │   │   ├── envgate.py             Pytest env-gating that audits its own skip gates
 │   │   ├── claim_check.py         Ground every number in LLM-generated text

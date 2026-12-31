@@ -102,7 +102,10 @@ Every rule below was earned by a real defect; the full stories are in
     `git status --porcelain` after staging, before committing, every time.
     Never touch other sessions' work-in-progress.
 13. **Update the docs the same commit.** A stale status doc misleads every
-    future session, including your own next one.
+    future session, including your own next one. That includes the agent
+    guide (CLAUDE.md or AGENTS.md): if your change makes a line in it wrong,
+    fix that line in the same commit. The guide guard, guide_lint, checks
+    that every path and command the guide names still exists.
 
 ## When investigating
 
