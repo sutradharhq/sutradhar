@@ -90,6 +90,12 @@ Every rule below was earned by a real defect; the full stories are in
     Exit 0 = the guard is real. Exit 1 = it passed without the fix and is
     decoration. Exit 2 = inconclusive, which is never a pass. Paste the
     verdict into the PR; "I verified it" is not evidence.
+    That proves the guard today. Store the mutation in `mutations.json` too,
+    and `python scripts/mutation_recheck.py --registry mutations.json
+    --changed-since main` runs it again whenever the guard or its target
+    changes. Two more habits belong here. A test of a boundary between owners
+    or roles needs at least two of them in the fixture. A delete is verified
+    by searching for what was deleted, not by its receipt.
 11. **Test through the route, not just the helper.** A helper-level test
     structurally cannot see an import error in the handler that calls it.
 12. **Stage only named files. Never `git add -A`.** Check

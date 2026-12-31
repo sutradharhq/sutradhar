@@ -212,6 +212,7 @@ Stated tool by tool, so you can tell before you clone:
 | Tool | Runs against | Why |
 |---|---|---|
 | `verify_guard.py` | **Any language**, any git repo | The guard command is yours - `go test ./...`, `npm test`, `cargo test`. It reverts your fix in a throwaway worktree and reruns *your* command; Python runs the tool, not your code. |
+| `past_bugs.py` | **Any language**, any git repo | It draws a sample of your fix commits by a stated rule, puts each bug back in a throwaway worktree and runs *your* checks. It costs one run of your suite per bug, so it is a quarterly job and not a CI step. |
 | `obsgate.py` | **Any stack** | It consumes Prometheus text format from a file or an endpoint. It checks the metrics surface, never the source behind it: does the declared floor exist, is the exporter frozen, and can a before/after snapshot pair witness the change you made. |
 | `rounds.py` | **Any language** | It reads markdown round records. |
 | `budget.py` | **Any repo whose design notes are markdown** | It reads the declared numbers from a design note's frontmatter and requires a test file to reference them (`.py`, `.ts`, `.js`, `.tsx`, `.mjs`). |
@@ -221,6 +222,10 @@ Stated tool by tool, so you can tell before you clone:
 | `swallow_lint.py`, `interpolation_lint.py`, `detectors.py`, `conflated_degrade_lint.py` | **Python source only** | These four parse a Python AST. The ratchet *pattern* ports to any language in an afternoon; the shipped detectors do not. |
 | `ci_step_lint.py` | **Any stack using GitHub Actions** | It reads workflow YAML with no parser and resolves the script paths a step names; the scripts can be in any language, and only the `.py` ones are checked today. |
 | `ownership_lint.py` | **Any git repository**, any language | It reads a manifest of owners and globs and the paths in your index, and never opens a source file. Only useful when more than one agent or session works one tree. |
+| `mutation_recheck.py` | **Any language**, any git repo | Like `verify_guard.py`, the command is yours. It edits text in a throwaway copy, so the target can be any file. |
+| `claims_register.py` | **Any repo that holds its published copy** | It reads a JSON register, the published files, and the test files the register names. Python tests are found by parsing, others by text. |
+| `role_matrix.py` | **Any language** | Python tests are matched by function name; any other language by a marker comment. |
+| `two_owner_sweep.py`, `deletion_sweep.py` | **Any product a Python test can call** | You supply the function that makes the call or searches the store. The route table half reads a text file from any stack. |
 | `framework_shape.py` | **Any repo that ships a framework**, any language | It reads text, not source: a numeric literal followed by a domain unit, and currency, anywhere in the surface you declare. Only useful if what you ship is a framework - a product is *supposed* to speak its own domain. |
 | DOCTRINE.md, `agent/`, `docs/`, `ci/` | **Any stack** | Rules, playbooks, agent packs, CI shape. |
 
@@ -241,6 +246,7 @@ sutradhar/
 │   ├── frontend.md          The two-loop frontend playbook
 │   ├── ai-llm.md            Grounding, claim checking, evals, replay anchors
 │   ├── operations.md        Drills, exit-code discipline, the observability floor (6.6)
+│   ├── green-suite.md       When a green suite hides a broken product: five guards, in order
 │   ├── roadmap-v0.3.md      What is shipping in v0.3, and what was deferred
 │   ├── design/
 │   │   └── lint-scan.md     This repo's own budget - a filled-in design note
@@ -254,6 +260,7 @@ sutradhar/
 │   │   ├── budget.py              Design-time cardinalities that tests must enforce
 │   │   ├── rounds.py              Flight recorder: stop rule, residual register, attribution, backflow + scar gates
 │   │   ├── verify_guard.py        Proves a guard can fail: reverts the fix, demands red
+│   │   ├── past_bugs.py           Puts old bugs back and counts which checks notice
 │   │   ├── swallow_lint.py        AST-based silent-exception-swallow ratchet
 │   │   ├── interpolation_lint.py  Query-string injection guard (SQL, SPARQL, any DSL)
 │   │   ├── dead_route_lint.py     Tests that cannot fail: weak assertions, dead API routes
@@ -268,6 +275,11 @@ sutradhar/
 │   │   ├── framework_only.py      Keeps this repo a framework: stdlib-only, zero deps
 │   │   ├── framework_shape.py     ...and keeps it speaking its own vocabulary, not an adopter's
 │   │   ├── ownership_lint.py      Refuses a stage that touches a path another agent owns (7.3)
+│   │   ├── mutation_recheck.py    Replays each guard's stored mutation and demands red again (2.2)
+│   │   ├── two_owner_sweep.py     Every read as every identity, with two owners' markers planted (2.1)
+│   │   ├── role_matrix.py         Every declared role has a sign-in and a test that uses it (3.2)
+│   │   ├── claims_register.py     Every published claim names its test, or says it is unverified (7.2)
+│   │   ├── deletion_sweep.py      A delete is verified by searching every store (2.4)
 │   │   ├── mcp_server.py          Optional MCP stdio server: the guards as agent-callable tools
 │   │   └── corpus.py              Scorer for the defect corpus: twin verdicts, coverage floor, cross-corpus sweep
 │   └── tests/                     The guards' own tests, red cases and selfcheck wiring included
@@ -309,7 +321,7 @@ Anyone building any application with (or without) coding agents. The
 layers have different reach, stated honestly:
 
 - **Stack-agnostic** (any language, any framework): the doctrine, the
-  five playbooks, the agent operating rules, the two skills, the design
+  six playbooks, the agent operating rules, the two skills, the design
   templates, the CI shape. This is most of the value.
 - **Any Python codebase**: the guard toolkit (stdlib only, Python 3.9+,
   framework-free). The ratchet PATTERN ports to any language in an

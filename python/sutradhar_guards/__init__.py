@@ -18,6 +18,11 @@ earned it and the usage pattern.
   dead_route_lint      tests that cannot fail: weak assertions + dead routes
   conflated_degrade_lint  a failed read that reads as an empty one (2.7's quiet half)
   ci_step_lint         every CI step can reach the script it names (6.7)
+  mutation_recheck     replay each guard's stored mutation, demand red again (2.2)
+  two_owner_sweep      every read as every identity, two owners' markers planted (2.1)
+  role_matrix          every declared role has a sign-in and a test (3.2)
+  claims_register      every published claim names its test or says unverified (7.2)
+  deletion_sweep       a delete is verified by searching every store (2.4)
 """
 # Copyright 2026 Varun Mundra. Licensed under the Apache License, Version 2.0.
 # Part of Sutradhar: https://github.com/sutradharhq/sutradhar
@@ -84,6 +89,11 @@ _EXPORTS = {
     "parse_metrics": "obsgate",
     "check_floor": "obsgate",
     "FloorResult": "obsgate",
+    "Identity": "two_owner_sweep",
+    "sweep": "two_owner_sweep",
+    "sweep_destructive": "two_owner_sweep",
+    "Store": "deletion_sweep",
+    "sweep_deletion": "deletion_sweep",
 }
 
 __all__ = sorted(_EXPORTS)

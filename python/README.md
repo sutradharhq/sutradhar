@@ -12,6 +12,15 @@ docstring.
 | `envgate.py` | Env-gated test tiers actually run somewhere | Marker auto-skip + an audit that fails when no CI file sets the gate |
 | `framework_shape.py` | A framework surface does not start speaking an adopter's business domain | Domain-unit and currency detector over the shipped surface, baselined with a written reason per entry; `--diff` gates added lines; `--against <corpus>` reports corpus-central terms |
 | `ownership_lint.py` | No agent stages a path another agent declared it owns | A `<owner>: <glob> ...` manifest against the index (or named paths); a foreign path is refused, an unowned one is allowed and counted, and a missing manifest is an absent instrument that says so |
+| `past_bugs.py` | Today's checks would notice the bugs you already fixed | Seeded sample of fix commits, the newest held out unread; each bug is put back on today's tree and every check run with and without it; the rate is printed with its denominator |
+| `mutation_recheck.py` | A guard that was proven once can still fail | Each guard's mutation stored as data and replayed in a throwaway copy; needs `verify_guard.py` beside it |
+| `two_owner_sweep.py` | No read returns another owner's data | Every operation called as every identity with a marker per owner; plus a shrink-only list of read routes that take no owner parameter, whatever they do take |
+| `role_matrix.py` | Every declared role has a sign-in and a test that uses it | The policy's role list against names and marker comments in the tests; shrink-only gaps |
+| `claims_register.py` | Every published claim names a test, or says it is unverified | A JSON register against the test files and the published copy |
+| `deletion_sweep.py` | A delete left no copy, and none came back | Plant a marker, delete, search every store, run the next write, search again |
+
+How the last five fit together, and which to adopt first:
+[docs/green-suite.md](../docs/green-suite.md).
 
 ## Install
 

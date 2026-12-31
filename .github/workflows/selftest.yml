@@ -47,6 +47,12 @@ jobs:
           python python/sutradhar_guards/framework_only.py --selfcheck
           python python/sutradhar_guards/framework_shape.py --selfcheck
           python python/sutradhar_guards/ownership_lint.py --selfcheck
+          python python/sutradhar_guards/mutation_recheck.py --selfcheck
+          python python/sutradhar_guards/two_owner_sweep.py --selfcheck
+          python python/sutradhar_guards/role_matrix.py --selfcheck
+          python python/sutradhar_guards/claims_register.py --selfcheck
+          python python/sutradhar_guards/deletion_sweep.py --selfcheck
+          python python/sutradhar_guards/past_bugs.py --selfcheck
       - name: This repo is still a framework, not a product
         # The guards import stdlib only and no dependency manifest has
         # appeared outside examples/. The first one to break this turns the
@@ -113,6 +119,10 @@ jobs:
         # one and requires the tool to tell them apart. A verifier that
         # always answered VERIFIED would be the exact defect it hunts.
         run: python python/sutradhar_guards/verify_guard.py --selfcheck
+      - name: Stored mutations still turn their guards red
+        # 2.2 for guards that are already merged: verify_guard proves a guard
+        # on the commit that ships it, and this replays the stored proof.
+        run: python python/sutradhar_guards/mutation_recheck.py --registry python/mutations.json
       - name: Oldest supported Python still parses the toolkit
         uses: actions/setup-python@v5
         with:
@@ -140,6 +150,12 @@ jobs:
           python3.9 python/sutradhar_guards/framework_only.py --selfcheck
           python3.9 python/sutradhar_guards/framework_shape.py --selfcheck
           python3.9 python/sutradhar_guards/ownership_lint.py --selfcheck
+          python3.9 python/sutradhar_guards/mutation_recheck.py --selfcheck
+          python3.9 python/sutradhar_guards/two_owner_sweep.py --selfcheck
+          python3.9 python/sutradhar_guards/role_matrix.py --selfcheck
+          python3.9 python/sutradhar_guards/claims_register.py --selfcheck
+          python3.9 python/sutradhar_guards/deletion_sweep.py --selfcheck
+          python3.9 python/sutradhar_guards/past_bugs.py --selfcheck
 
   examples:
     name: The worked example still catches its planted defects
@@ -285,15 +301,24 @@ jobs:
           test -f /tmp/target/cypress/support/uiGuards.ts
           test -f /tmp/target/probe/server.mjs
           test -f /tmp/target/scripts/verify_guard.py
+          test -f /tmp/target/scripts/past_bugs.py
           test -f /tmp/target/scripts/budget.py
           test -f /tmp/target/scripts/rounds.py
           python3 /tmp/target/scripts/swallow_lint.py --selfcheck
           python3 /tmp/target/scripts/conflated_degrade_lint.py --selfcheck
           python3 /tmp/target/scripts/ci_step_lint.py --selfcheck
           python3 /tmp/target/scripts/verify_guard.py --selfcheck
+          python3 /tmp/target/scripts/past_bugs.py --selfcheck
           python3 /tmp/target/scripts/budget.py --selfcheck
           python3 /tmp/target/scripts/rounds.py --selfcheck
           python3 /tmp/target/scripts/ownership_lint.py --selfcheck
+          # Run where bootstrap put them: three of these import a second
+          # guard, and find it only if it was copied into the same directory.
+          python3 /tmp/target/scripts/mutation_recheck.py --selfcheck
+          python3 /tmp/target/scripts/claims_register.py --selfcheck
+          python3 /tmp/target/tests/sutradhar/two_owner_sweep.py --selfcheck
+          python3 /tmp/target/tests/sutradhar/role_matrix.py --selfcheck
+          python3 /tmp/target/tests/sutradhar/deletion_sweep.py --selfcheck
           # R21-6: the tree says which release it took, and a fresh copy
           # checks current. --check exits 1 on a stale file, so a record
           # that listed the wrong bytes would fail this step.

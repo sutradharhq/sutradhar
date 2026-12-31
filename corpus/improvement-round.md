@@ -39,7 +39,7 @@ Every command's exit code is read on its own, never through a pipe (6.3).
 python3 python/sutradhar_guards/rounds.py docs/rounds/ --floors .
 ```
 
-- On `CONTINUE`, go on to phase 0b.
+- On `CONTINUE`, go on to phase 0b, then 0c.
 - On `REST`, propose pruning or corpus work, NOT new guards.
 - On `INSUFFICIENT`, say so and stop. A round that cannot read its own
   stop rule has nothing to steer by.
@@ -60,6 +60,39 @@ waiting and end the round with the memo (phase 5).
 Otherwise create `improvement/<YYYY-MM-DD>` in a worktree of its own
 (`git worktree add ../round-<date> -b improvement/<date>`), or, if you were
 launched already isolated in a worktree, with `git checkout -b` there.
+
+## Phase 0c - what did the old bugs get past?
+
+Look for `docs/past-bugs/<date>.json`. If the newest is under 90 days old,
+run `report` on it and carry its misses into phase 1. If there is none that
+recent, this round is a past-bugs round: it replaces phases 1 to 4.
+
+```bash
+python3 python/sutradhar_guards/past_bugs.py sample --repo . \
+  --out docs/past-bugs/<date>.json --size 20 --holdout 10 --seed <yyyymmdd>
+python3 python/sutradhar_guards/past_bugs.py replay --repo . \
+  --ledger docs/past-bugs/<date>.json --checks docs/past-bugs/checks.json
+```
+
+1. **Draw first, read after.** The numbers above are fixed before anybody
+   opens a fix. Never redraw because a bug is awkward.
+2. **List a bug that is still live before anything else.** Put it in the
+   ledger's `live` list with the place it lives. It outranks every new guard.
+3. **Prove a surprising verdict before using it (6.4).** Open the output of
+   two or three reds and say what failed. A red from the harness is not a
+   catch, and a miss from a skipped tier is not a miss.
+4. **For each miss, the simplest check that would have stopped it,** in this
+   order: a type or constructor, a lint rule, a ratchet, a point test. Keep it
+   beside `checks.json`, outside the code it checks, or the undo takes it away
+   too. "No sensible check" is a full answer when it comes with its reason.
+5. **Then `freeze`, and score the held-out bugs once** with
+   `replay --set holdout`. That number is the honest one. Do not change a
+   check afterwards and score again: draw a new sample next time.
+
+Aim for nine in ten prevented, and report the rate with its denominator, the
+bugs that could not be put back, and the ones only their own test notices.
+Never move the rate by dropping a row. A new check still goes through phases
+2 to 4 in a later round, one at a time, before it ships.
 
 ## Phase 1 - pick the target, in one sentence
 

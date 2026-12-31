@@ -96,6 +96,34 @@ jobs:
       - name: verify-guard selfcheck
         run: python scripts/verify_guard.py --selfcheck
 
+      # A guard proven once decays. These two run from scripts/, so their
+      # selfchecks can run from the first push; the real runs need a file only
+      # you can write. Uncomment each when the file exists.
+      - name: mutation-recheck and claims-register selfchecks
+        run: |
+          python scripts/mutation_recheck.py --selfcheck
+          python scripts/claims_register.py --selfcheck
+
+      # On a pull request, fetch the base branch first (actions/checkout with
+      # fetch-depth: 0), and run the whole registry on a schedule.
+      #
+      # - name: Guards touched here still go red on their stored mutation
+      #   run: python scripts/mutation_recheck.py --registry mutations.json --changed-since origin/main
+      #
+      # - name: Every published claim names a test, or says it is unverified
+      #   run: python scripts/claims_register.py --register claims.json
+      #
+      # - name: Every declared role has a sign-in and a test
+      #   run: python tests/sutradhar/role_matrix.py --roles-file roles.txt --tests tests/
+      #
+      # - name: No new read route without an owner
+      #   run: python tests/sutradhar/two_owner_sweep.py --routes routes.txt
+
+      # Only its selfcheck belongs in CI. The replay itself runs your whole
+      # suite once per old bug, so it is a job for a quiet hour, not a push.
+      - name: past-bugs selfcheck
+        run: python scripts/past_bugs.py --selfcheck
+
       # The gate that makes every other number here trustworthy must itself
       # be shown to work (doctrine 6.6, and 2.2 applied to it).
       - name: obsgate selfcheck

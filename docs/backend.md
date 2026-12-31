@@ -63,6 +63,11 @@ The one half this does *not* mechanise is "weaken the seam and watch the
 behavioral cases go red". That is mutation testing and remains a manual
 exercise; the tool says so rather than implying full coverage of 2.2.
 
+What you find by hand can be kept. Write the mutation into a registry and
+`mutation_recheck.py` replays it, in a throwaway copy, whenever the guard or
+its target changes. A guard proven once and never again is the commonest way
+to end up with decoration: see [green-suite.md](green-suite.md).
+
 Why the ratchet preference is that strong: on our build record, ~37 ratchet
 tests produced two thirds of all test-driven discoveries; ~1,400 point pins
 produced three. A ratchet keeps finding NEW defects as the code grows; a

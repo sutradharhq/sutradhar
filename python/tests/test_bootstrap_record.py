@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -232,3 +233,38 @@ def test_check_refuses_a_record_it_cannot_read(adopter: Path, body: str, why: st
     proc = bootstrap("--check", adopter)
     assert proc.returncode == 2, proc.stdout + proc.stderr
     assert why in proc.stderr
+
+
+# ── guards that import a second guard ───────────────────────────────────────
+
+PAIRS = (("mutation_recheck", "verify_guard"), ("two_owner_sweep", "ratchet"),
+         ("role_matrix", "ratchet"))
+
+
+def test_a_guard_that_imports_another_lands_beside_it(adopter: Path):
+    """Copy-in guards may not import each other unless the copy keeps them
+    together, so where bootstrap puts each pair is part of the contract."""
+    assert bootstrap(adopter, "--layers", "python").returncode == 0
+    for guard, partner in PAIRS:
+        (at,) = adopter.rglob(guard + ".py")
+        assert at.with_name(partner + ".py").is_file(), (guard, partner)
+        proc = subprocess.run([sys.executable, str(at), "--selfcheck"],
+                              capture_output=True, text=True, timeout=120)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_guard_copied_without_its_partner_says_which_file_is_missing(tmp_path: Path):
+    given = tmp_path / "input"
+    given.write_text('{"version": 1, "entries": [{"id": "a", "target": "t", '
+                     '"find": "x", "replace": "y", "guard": "g", "command": "c"}]}')
+    args = {"mutation_recheck": ["--registry", str(given), "--repo", str(tmp_path)],
+            "two_owner_sweep": ["--routes", str(given)],
+            "role_matrix": ["--role", "viewer", "--tests", str(tmp_path)]}
+    for guard, partner in PAIRS:
+        alone = tmp_path / guard
+        alone.mkdir()
+        shutil.copy(REPO_ROOT / "python" / "sutradhar_guards" / (guard + ".py"), alone)
+        proc = subprocess.run([sys.executable, str(alone / (guard + ".py")), *args[guard]],
+                              capture_output=True, text=True, timeout=60)
+        assert proc.returncode == 2, proc.stdout + proc.stderr
+        assert partner + ".py is not beside this file" in proc.stderr

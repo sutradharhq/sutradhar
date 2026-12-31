@@ -29,6 +29,10 @@ Hard-won details encoded in it:
 - **Dedupe against the model's own admissions**: if the response already
   self-declares a claim as unverifiable, do not double-flag it.
 
+`claim_check` reads text a model just wrote. Sentences people wrote and
+published are a different problem, and `claims_register.py` is the guard for
+them ([green-suite.md](green-suite.md)).
+
 ## Structured output is untrusted input
 
 Schema-validate every structured model response, with bounded corrective

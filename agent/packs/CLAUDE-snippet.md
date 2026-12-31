@@ -55,6 +55,7 @@ the full operating rules are in `agent/AGENTS.md`.
   and fails on every current and future sibling - over a point test.
 - **Show the guard fail.** [2.2] Revert the fix: the test must go red. A guard
   never shown to fail is decoration. Run that experiment; do not claim it.
+  Run it again when the guard or the code around it changes.
 - **Freeze numeric truth.** [2.5] Re-baseline a golden set only deliberately,
   in the same commit as the intentional change, with the reason in the message.
 - **Stage named files only.** [7.3] Never `git add -A` on a shared tree.

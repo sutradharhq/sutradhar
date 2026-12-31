@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "mutation-recheck-green-is-a-failure",
+      "target": "python/sutradhar_guards/mutation_recheck.py",
+      "find": "    if run.exit_code == 0:\n",
+      "replace": "    if False:\n",
+      "guard": [
+        "python/tests/test_mutation_recheck.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_mutation_recheck.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "two-owner-sweep-foreign-marker",
+      "target": "python/sutradhar_guards/two_owner_sweep.py",
+      "find": "                if not who.may_see(owner):\n",
+      "replace": "                if False:\n",
+      "guard": [
+        "python/tests/test_two_owner_sweep.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_two_owner_sweep.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "two-owner-sweep-class-is-the-read",
+      "target": "python/sutradhar_guards/two_owner_sweep.py",
+      "find": "if r.read and not (r.params & names)]",
+      "replace": "if r.read and r.params and not (r.params & names)]",
+      "guard": [
+        "python/tests/test_two_owner_sweep.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_two_owner_sweep.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "role-matrix-skipped-test",
+      "target": "python/sutradhar_guards/role_matrix.py",
+      "find": "if f.name.startswith(\"test\") and not f.skipped for name",
+      "replace": "if f.name.startswith(\"test\") for name",
+      "guard": [
+        "python/tests/test_role_matrix.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_role_matrix.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "claims-register-drift",
+      "target": "python/sutradhar_guards/claims_register.py",
+      "find": "            elif c.sentence not in squash(_read(root / page)):\n",
+      "replace": "            elif False:\n",
+      "guard": [
+        "python/tests/test_claims_register.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_claims_register.py -q -p no:cacheprovider"
+    },
+    {
+      "id": "deletion-sweep-held-store",
+      "target": "python/sutradhar_guards/deletion_sweep.py",
+      "find": "            settle(s, HELD_AFTER_DELETE)\n",
+      "replace": "            pass\n",
+      "guard": [
+        "python/tests/test_deletion_sweep.py"
+      ],
+      "command": "cd python && python3 -m pytest tests/test_deletion_sweep.py -q -p no:cacheprovider"
+    }
+  ]
+}

@@ -8,6 +8,48 @@ upgrade by diffing against the tag they took, and `bash bootstrap.sh --check
 
 ## Unreleased
 
+**Five guards for a green suite over a broken product** (backflow B-109 to
+B-124, owed; doctrine 2.1, 2.2, 2.4, 3.2, 7.2).
+
+- `mutation_recheck.py` replays each guard's stored mutation in a throwaway
+  copy and demands red again: every entry, a sample, or those whose guard,
+  target or mutation changed since a ref. Text that is gone is `STALE` and text
+  found twice is `AMBIGUOUS`; both fail. It imports the command runner and the
+  red grading from `verify_guard.py`. CI replays this repository's own
+  registry, `python/mutations.json`.
+- `two_owner_sweep.py` calls every operation as every identity and fails on
+  another owner's marker. One owner, a blind detector or an unexplained skip is
+  `COULD_NOT_TELL`. `sweep_destructive` does the same for an undo. The CLI
+  flags read routes that take no owner parameter.
+- `role_matrix.py` fails when a declared role has no sign-in or no test.
+- `claims_register.py` ties each published claim to a test that exists, or
+  lists it as unverified, and fails when the published sentence is edited.
+- `deletion_sweep.py` verifies a delete by searching every store, before and
+  after the next write, and names a false receipt.
+- `mutation_recheck.py`, `two_owner_sweep.py` and `role_matrix.py` each import
+  one other guard. `bootstrap.sh` places each pair in one directory, and a copy
+  without its partner exits 2 and names the missing file.
+- New playbook: `docs/green-suite.md`.
+
+**New: `past_bugs.py` puts old bugs back and counts which checks notice**
+(backflow B-100, with B-95 for where a new check must live; doctrine 2.1, 2.2,
+2.9). `verify_guard` asks one fix whether its own test is real; this asks a
+sample of the fix history whether the checks that run today would notice.
+
+- `sample` draws fix commits by a recorded rule and holds the newest out with
+  no subject shown. `replay` puts each bug back in a throwaway worktree.
+  `freeze` pins the checks, after which the held-out set can be scored once.
+  `report` draws the sample again and refuses a ledger whose rows differ.
+- A new check is credited only for a bug the existing checks miss. A finding
+  banked in a baseline, a red in the fix's own test only, a bug that no longer
+  undoes and a check that did not answer are each their own word, and all of
+  them stay in the denominator.
+- `corpus/improvement-round.md` gains phase 0c: read the last past-bugs
+  report, or run one when none is newer than 90 days, before picking a target.
+- Copied by `bootstrap.sh`; its selfcheck runs in both CI lists and in the
+  `ci/guards.yml` template. The replay is not a CI step: it runs the whole
+  suite once per bug.
+
 **The verifier no longer writes to the repository of the hook that runs it**
 (doctrine 2.2, 2.3; an adopter's pre-push hook, 2026-10-26).
 

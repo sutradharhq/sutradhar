@@ -322,6 +322,10 @@ copy "$HERE/python/sutradhar_guards/ownership_lint.py"     "$TARGET/scripts/owne
 # nothing. You are building a product; speaking your own domain is the
 # point.
 copy "$HERE/python/sutradhar_guards/verify_guard.py"       "$TARGET/scripts/verify_guard.py"
+# mutation_recheck.py imports verify_guard.py, so the two land side by side.
+copy "$HERE/python/sutradhar_guards/mutation_recheck.py"   "$TARGET/scripts/mutation_recheck.py"
+copy "$HERE/python/sutradhar_guards/claims_register.py"    "$TARGET/scripts/claims_register.py"
+copy "$HERE/python/sutradhar_guards/past_bugs.py"          "$TARGET/scripts/past_bugs.py"
 copy "$HERE/python/sutradhar_guards/budget.py"             "$TARGET/scripts/budget.py"
 copy "$HERE/python/sutradhar_guards/rounds.py"             "$TARGET/scripts/rounds.py"
 copy "$HERE/python/sutradhar_guards/obsgate.py"            "$TARGET/scripts/obsgate.py"
@@ -331,6 +335,10 @@ copy "$HERE/python/sutradhar_guards/claim_check.py"        "$TARGET/tests/sutrad
 copy "$HERE/python/sutradhar_guards/golden.py"             "$TARGET/tests/sutradhar/golden.py"
 copy "$HERE/python/sutradhar_guards/detectors.py"          "$TARGET/tests/sutradhar/detectors.py"
 copy "$HERE/python/sutradhar_guards/dead_route_lint.py"    "$TARGET/tests/sutradhar/dead_route_lint.py"
+# two_owner_sweep.py and role_matrix.py import ratchet.py from the same place.
+copy "$HERE/python/sutradhar_guards/two_owner_sweep.py"    "$TARGET/tests/sutradhar/two_owner_sweep.py"
+copy "$HERE/python/sutradhar_guards/role_matrix.py"        "$TARGET/tests/sutradhar/role_matrix.py"
+copy "$HERE/python/sutradhar_guards/deletion_sweep.py"     "$TARGET/tests/sutradhar/deletion_sweep.py"
 # A place for the loop's records, so `rounds --check` in CI has a directory to
 # read rather than failing on a missing path on the adopter's first push.
 if [ "$MODE" = copy ]; then
@@ -450,6 +458,17 @@ echo "  2a. gate your declared budgets: python scripts/budget.py docs/design/ --
 echo "  2d. edit obs_floor.json to your metric names, then: python scripts/obsgate.py --metrics <url> --floor obs_floor.json"
 echo "  2b. prove your next fix's guard is real:"
 echo "      python scripts/verify_guard.py --guard-cmd \"pytest tests/test_the_fix.py\""
+echo "  2k. store that proof and run it again whenever the guard or its target changes:"
+echo "      python scripts/mutation_recheck.py --registry mutations.json --changed-since main"
+echo "  2l. check every declared role has a sign-in and a test that uses it:"
+echo "      python tests/sutradhar/role_matrix.py --roles-file roles.txt --tests tests/"
+echo "  2m. list the read routes that take no owner, then sweep them with two owners:"
+echo "      python tests/sutradhar/two_owner_sweep.py --routes routes.txt"
+echo "  2n. register what you tell customers, with the test behind each claim:"
+echo "      python scripts/claims_register.py --register claims.json"
+echo "  2o. prove a delete by searching every store (tests/sutradhar/deletion_sweep.py)"
+echo "  2p. once a quarter, put your old bugs back and see what today's checks notice:"
+echo "      python scripts/past_bugs.py --help"
 echo "  3. configure uiGuards in cypress/support/e2e.ts and adapt the route sweep"
 echo "     prove the effect digest still sees form state:"
 echo "       node cypress/support/uiGuards.selftest.mjs"

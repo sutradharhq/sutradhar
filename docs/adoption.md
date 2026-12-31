@@ -51,6 +51,10 @@ have env-gated test tiers, there is a real chance some of them run
 nowhere. Ours had ~86 tests, including the billing arithmetic, running in
 no environment while the suite reported green.
 
+**When the suite is green and the product is not:** five guards for roles,
+owners, stored mutations, deletions and published claims, with the order to
+adopt them, are in [green-suite.md](green-suite.md).
+
 **Ongoing: ratchet as you touch.**
 
 - Every fix gets a guard in the same commit; prefer extending a ratchet.
